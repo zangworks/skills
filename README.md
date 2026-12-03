@@ -22,7 +22,9 @@ plugin manifest. CI runs it on every pull request.
 
 ## Our own skills
 
-- **`encode-correction`** turns a mistake that keeps coming back into a check that fails, at the highest level that works. The idea comes from pstack's `correct` skill ([cursor/plugins](https://github.com/cursor/plugins), MIT); the text is written fresh.
+- **`encode-correction`** turns a mistake that keeps coming back into a check that fails, at the
+  highest level that works. The idea comes from pstack's `correct` skill
+  ([cursor/plugins](https://github.com/cursor/plugins), MIT); the text is written fresh.
 
 ## Leak guard
 
