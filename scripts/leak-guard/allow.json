@@ -1,0 +1,58 @@
+{
+  "trackerIds": [
+    "UTF-\\d+",
+    "SHA-\\d+",
+    "ISO-\\d+",
+    "RFC-\\d+",
+    "CVE-\\d+",
+    "PEP-\\d+",
+    "ECMA-\\d+",
+    "IEEE-\\d+",
+    "BSD-\\d",
+    "GPL-\\d",
+    "LGPL-\\d",
+    "AGPL-\\d",
+    "MPL-\\d",
+    "EPL-\\d",
+    "GPT-\\d+",
+    "ADR-\\d+",
+    "AES-\\d+",
+    "RSA-\\d+",
+    "DES-\\d+",
+    "TLS-\\d+",
+    "SSL-\\d+",
+    "HTTP-\\d+",
+    "WCAG-\\d+",
+    "COVID-\\d+"
+  ],
+  "hostnames": [
+    "host.docker.internal",
+    "gateway.docker.internal"
+  ],
+  "publicRepos": [
+    "zangworks/skills"
+  ],
+  "workspaces": [
+    "example"
+  ],
+  "homeNames": [
+    "me",
+    "you",
+    "user",
+    "username",
+    "name",
+    "runner",
+    "example",
+    "shared",
+    "ubuntu",
+    "node"
+  ],
+  "binaryExtensions": [
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".ico"
+  ]
+}
