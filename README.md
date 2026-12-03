@@ -16,6 +16,14 @@ before it can merge:
 - **Secret scan** runs [gitleaks](https://github.com/gitleaks/gitleaks) over the new commits, on
   every pull request and every push to `main`.
 
+The leak guard runs twice. The `leak-guard` job in `ci.yml` runs the pull request's own copy of
+the guard and its rules, so a change to them is tested. `guard-main.yml` runs `main`'s copy and
+posts the `leak-guard (main)` status on the pull request's head commit, which `main` also
+requires. Changing `allow.json`, `denylist.json` or the guard in a pull request doesn't change that
+copy: a change takes effect only once it is merged. So land a guard fix in its own pull request
+first, then the text it lets through. One gap is left: a pull request from a branch of this repo
+could add a workflow that posts the same status itself.
+
 A failure names the file, the line and the kind of marker. It never prints the matched text, so a
 public CI log can't repeat what it caught. A folder or file name that holds a marker is shown as
 `…`. A marker in an earlier commit fails even if a later
