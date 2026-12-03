@@ -22,6 +22,10 @@ plugin manifest. CI runs it on every pull request.
 
 ## Our own skills
 
+- **`comment-audit`** finds comments that excuse a workaround, state a rule nothing checks, restate
+  the code or have gone stale, and offers the fix, test or lint to replace each. The idea comes from
+  pstack's `no-comments` skill ([cursor/plugins](https://github.com/cursor/plugins), MIT); the text
+  is written fresh.
 - **`encode-correction`** turns a mistake that keeps coming back into a check that fails, at the
   highest level that works. The idea comes from pstack's `correct` skill
   ([cursor/plugins](https://github.com/cursor/plugins), MIT); the text is written fresh.

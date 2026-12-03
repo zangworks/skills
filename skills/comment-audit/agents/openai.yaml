@@ -1,0 +1,3 @@
+interface:
+  display_name: "Comment Audit"
+  short_description: "Audit comments for excuses, unenforced rules and stale text"
