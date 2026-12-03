@@ -1,0 +1,12 @@
+{
+  "name": "skills",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"scripts/**/*.test.mjs\"",
+    "leak-guard": "node scripts/leak-guard/cli.mjs --all"
+  }
+}

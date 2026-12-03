@@ -1,0 +1,12 @@
+{
+  "tracker-id.md": "ABC-123",
+  "hostname.md": "builder.internal",
+  "private-ip.md": "192.168.4.20",
+  "private-repo-link.md": "secret-pipeline",
+  "workspace-link.md": "linear.app/acme",
+  "home-path.md": "jdoe",
+  "denylisted-name.md": "acme-widgets",
+  "tracker-id-variants.md": "ABC-12",
+  "name-variants.md": "widgets",
+  "normalised-variants.md": "100.101"
+}
