@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Usage:
-//   node scripts/leak-guard/cli.mjs --base <ref>   scan each commit since <ref>: the files it
+//   node scripts/leak-guard/cli.mjs --base <ref>   scan each commit since <ref> (up to --head,
+//                                                  HEAD by default): the files it
 //                                                  changed, as that commit left them, and its
 //                                                  message; also PR_TITLE, PR_BODY and
 //                                                  PR_HEAD_REF (the branch name) if set
@@ -20,6 +21,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     base: { type: "string" },
+    head: { type: "string", default: "HEAD" },
     all: { type: "boolean", default: false },
     denylist: { type: "string", default: DEFAULT_DENYLIST },
   },
@@ -37,7 +39,7 @@ if (values.base) {
   // Every commit, not only the end result: a merge or rebase keeps each commit, and a value one
   // commit adds and a later one removes would still be published in the history. A merge commit
   // is scanned against its first parent, so what the merge itself brings in is scanned too.
-  const commits = git("rev-list", "--reverse", `${values.base}..HEAD`).split("\n").filter(Boolean);
+  const commits = git("rev-list", "--reverse", "--end-of-options", `${values.base}..${values.head}`).split("\n").filter(Boolean);
   const seen = new Set();
   for (const sha of commits) {
     const commit = sha.slice(0, 12);

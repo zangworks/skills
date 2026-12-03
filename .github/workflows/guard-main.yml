@@ -1,0 +1,81 @@
+name: leak-guard-main
+
+# A pull request can change the leak guard's code, its rules and ci.yml, so the leak-guard job in
+# ci.yml runs the pull request's own copy of them. This workflow runs main's copy instead:
+# pull_request_target takes the workflow file, and the checkout, from main, so nothing in the pull
+# request can change what runs here. It reads the pull request's commits as data and never runs
+# them.
+#
+# The result is posted as the commit status "leak-guard (main)" on the pull request's head commit,
+# and main's ruleset requires that status from GitHub Actions. The job's own check run can't be
+# the required check: a pull_request_target run reports on main's commit, not the pull request's.
+
+on:
+  pull_request_target:
+    # edited: a new title or body is scanned again.
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+concurrency:
+  group: leak-guard-main-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    env:
+      CONTEXT: leak-guard (main)
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Mark the status pending
+        run: |
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=pending -f context="$CONTEXT" \
+            -f description="Scanning with main's rules" -f target_url="$RUN_URL" > /dev/null
+
+      # No ref: pull_request_target checks out main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Fetch the pull request's commits, as data
+        run: |
+          git fetch --no-tags --quiet origin "+refs/pull/$PR_NUMBER/head:refs/remotes/pull/head"
+          git cat-file -e "$HEAD_SHA^{commit}"
+
+      - name: Scan them, and the pull request's title, body and branch name, with main's guard
+        id: scan
+        run: |
+          pr="$(gh api "repos/$REPO/pulls/$PR_NUMBER")"
+          PR_TITLE="$(jq -r '.title // ""' <<<"$pr")"
+          PR_BODY="$(jq -r '.body // ""' <<<"$pr")"
+          PR_HEAD_REF="$(jq -r '.head.ref // ""' <<<"$pr")"
+          export PR_TITLE PR_BODY PR_HEAD_REF
+          node scripts/leak-guard/cli.mjs --base "$BASE_SHA" --head "$HEAD_SHA"
+
+      # Not when cancelled: a newer run for this pull request has taken over the status.
+      - name: Post the result
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.scan.outcome }}
+        run: |
+          if [ "$OUTCOME" = success ]; then
+            state=success; description="No private markers, by main's rules"
+          else
+            state=failure; description="Failed; the run says why"
+          fi
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state="$state" -f context="$CONTEXT" \
+            -f description="$description" -f target_url="$RUN_URL" > /dev/null

@@ -1,7 +1,8 @@
 name: ci
 
-# `ci-ok` is the one check the ruleset on main requires. It passes only when every other job
-# passed, so adding a job here makes it required without touching the ruleset.
+# The ruleset on main requires `ci-ok` and the `leak-guard (main)` status that guard-main.yml
+# posts. `ci-ok` passes only when every other job here passed, so adding a job here makes it
+# required without touching the ruleset.
 
 on:
   pull_request:

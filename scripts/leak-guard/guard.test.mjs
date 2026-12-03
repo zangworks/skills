@@ -248,6 +248,26 @@ describe("cli", () => {
     assertNoValues(out);
   });
 
+  it("--head scans a branch other than the one checked out", () => {
+    const repo = mkdtempSync(join(tmpdir(), "leak-guard-repo-"));
+    const g = (...args) =>
+      execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: repo, stdio: "pipe" });
+    g("init", "-q", "-b", "main");
+    writeFileSync(join(repo, "README.md"), "hello\n");
+    g("add", ".");
+    g("commit", "-q", "-m", "start");
+    g("checkout", "-q", "-b", "pr");
+    copyFileSync(fixture("hostname.md"), join(repo, "notes.md"));
+    g("add", ".");
+    g("commit", "-q", "-m", "notes");
+    g("checkout", "-q", "main");
+
+    assert.equal(run(["--base", "main"], { cwd: repo }).status, 0);
+    const result = run(["--base", "main", "--head", "pr"], { cwd: repo });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /notes\.md:3:\d+ \(in commit [0-9a-f]{12}\): internal hostname/);
+  });
+
   it("add-name appends a hash and never prints the name", () => {
     const dir = mkdtempSync(join(tmpdir(), "leak-guard-"));
     const denylist = join(dir, "denylist.json");
