@@ -13,7 +13,7 @@ When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear me
 
 This skill has you show commands, outputs and captured artifacts. **Redact every secret first**: write `<REDACTED>` in its place. Build loops against env vars, so the credential stays in the environment rather than in what you show. Captured artifacts carry auth headers: quote only the lines that carry the signal.
 
-If the redacted output is not enough to diagnose the bug, say so and ask the user. With no user present, end the run with that request as its outcome and stop.
+If the redacted output is not enough to diagnose the bug, say so and ask the user. With no user present, end the run with that request as its outcome, with your recommended answer, and stop.
 
 ## Phase 1: Build a feedback loop
 

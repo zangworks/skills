@@ -14,7 +14,7 @@ Find the issue tracker, how to publish to it, and its triage label names in the 
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Check with the user that these seams match their expectations. With no user present, end the run with the proposed seams as its outcome, each phrased as a question with your recommended answer, and stop before writing the spec.
+Check with the user that these seams match their expectations. With no user present, seams already agreed in the conversation or the source issue count as confirmed; otherwise end the run with the proposed seams as its outcome, each phrased as a question with your recommended answer, and stop before writing the spec.
 
 3. Write the spec using the template below, then publish it through the repo's documented tracker conventions. Apply the `ready-for-agent` triage label - no need for additional triage.
 

@@ -5,7 +5,7 @@ description: Grill the user relentlessly about a plan, decision, or idea. Use wh
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask at most two related questions from the frontier per round, one decision per question: number each question and give your recommended answer. Carry the rest of the frontier into later rounds. Then wait for the user's answers before the next round.
+Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Keep each round small: pick no more than two frontier questions that belong together, and make each one settle a single decision. Number them and give your recommended answer for each. The other frontier questions wait for later rounds. Then wait for the user's answers before the next round.
 
 Format a round like so:
 
@@ -27,4 +27,4 @@ Each round the user answers reshapes the tree: settled decisions push the fronti
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask other frontier questions now. The _decisions_ are the user's: put each to them and wait. With no user present, never answer your own questions: end the run with the current round as its outcome and stop.
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding. With no user present, end the run with that understanding put as one confirmation question, with your recommended answer.

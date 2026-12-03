@@ -31,6 +31,8 @@ reason.
 
 It was forked because `code-review`, `to-spec`, `to-tickets`, `triage` and `wayfinder` told the
 agent to run it first. From v0.5.0 those skills read the repo's own agent docs instead, so nothing here needs it.
+The "Wayfinding operations" section of its `issue-tracker-local.md` moved, lightly edited, to
+`skills/wayfinder/LOCAL-TRACKER.md`, so `upstream-diff` shows that file as a local addition.
 
 ## Licences
 

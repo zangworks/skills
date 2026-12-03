@@ -7,7 +7,7 @@ description: Feature map: write or maintain docs/verify/, a repo's map for launc
 
 A feature map is `docs/verify/` in the repo you are working in: a README that says how to launch, check, drive and clean up the app, plus one file per user-facing feature. Agents and tools that never saw the app read it cold to prove a change works. Its format is an interface other tools parse: read [`FORMAT.md`](FORMAT.md) before writing or editing a map, and keep its headings exactly.
 
-**Create** when `docs/verify/README.md` does not exist; **maintain** when it does. If it exists without `<!-- feature-map: 1 -->`, it is some other document: ask before converting it. With no user present, leave it unchanged, end the run with that question as its outcome and stop.
+**Create** when `docs/verify/README.md` does not exist; **maintain** when it does. If it exists without `<!-- feature-map: 1 -->`, it is some other document: ask before converting it. With no user present, leave it unchanged, end the run with that question as its outcome, with your recommended answer, and stop.
 
 ## Ground rules
 
