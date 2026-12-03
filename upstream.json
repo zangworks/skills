@@ -1,0 +1,77 @@
+{
+  "repo": "mattpocock/skills",
+  "tag": "v1.3.2",
+  "commit": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+  "license": "licenses/mattpocock-skills.MIT.txt",
+  "skills": [
+    {
+      "name": "code-review",
+      "path": "skills/engineering/code-review"
+    },
+    {
+      "name": "codebase-design",
+      "path": "skills/engineering/codebase-design"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "path": "skills/engineering/diagnosing-bugs"
+    },
+    {
+      "name": "domain-modeling",
+      "path": "skills/engineering/domain-modeling"
+    },
+    {
+      "name": "grill-me",
+      "path": "skills/productivity/grill-me"
+    },
+    {
+      "name": "grilling",
+      "path": "skills/productivity/grilling"
+    },
+    {
+      "name": "pr",
+      "path": "skills/engineering/pr",
+      "notices": [
+        "skills/pr/CREDITS.md",
+        "licenses/humanlayer.Apache-2.0.txt",
+        "licenses/humanlayer.NOTICE.txt"
+      ]
+    },
+    {
+      "name": "prototype",
+      "path": "skills/engineering/prototype"
+    },
+    {
+      "name": "research",
+      "path": "skills/engineering/research"
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "path": "skills/engineering/setup-matt-pocock-skills"
+    },
+    {
+      "name": "tdd",
+      "path": "skills/engineering/tdd"
+    },
+    {
+      "name": "to-spec",
+      "path": "skills/engineering/to-spec"
+    },
+    {
+      "name": "to-tickets",
+      "path": "skills/engineering/to-tickets"
+    },
+    {
+      "name": "triage",
+      "path": "skills/engineering/triage"
+    },
+    {
+      "name": "wayfinder",
+      "path": "skills/engineering/wayfinder"
+    },
+    {
+      "name": "writing-for-agents",
+      "path": "skills/productivity/writing-for-agents"
+    }
+  ]
+}

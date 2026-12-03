@@ -1,0 +1,37 @@
+{
+  "name": "zangworks-skills",
+  "version": "0.1.0",
+  "description": "Agent skills for engineering work: grilling, specs and tickets, TDD, code review, domain modelling and more.",
+  "author": {
+    "name": "Zangworks"
+  },
+  "homepage": "https://github.com/zangworks/skills",
+  "repository": "https://github.com/zangworks/skills",
+  "license": "MIT AND Apache-2.0",
+  "keywords": [
+    "engineering",
+    "skills",
+    "tdd",
+    "code-review",
+    "grilling",
+    "domain-modeling"
+  ],
+  "skills": [
+    "./skills/code-review",
+    "./skills/codebase-design",
+    "./skills/diagnosing-bugs",
+    "./skills/domain-modeling",
+    "./skills/grill-me",
+    "./skills/grilling",
+    "./skills/pr",
+    "./skills/prototype",
+    "./skills/research",
+    "./skills/setup-matt-pocock-skills",
+    "./skills/tdd",
+    "./skills/to-spec",
+    "./skills/to-tickets",
+    "./skills/triage",
+    "./skills/wayfinder",
+    "./skills/writing-for-agents"
+  ]
+}
