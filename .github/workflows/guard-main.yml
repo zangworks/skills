@@ -9,16 +9,25 @@ name: leak-guard-main
 # The result is posted as the commit status "leak-guard (main)" on the pull request's head commit,
 # and main's ruleset requires that status from GitHub Actions. The job's own check run can't be
 # the required check: a pull_request_target run reports on main's commit, not the pull request's.
+#
+# A status belongs to a commit, not to a pull request, so every open pull request whose head is
+# that commit has its title, body and branch name scanned, and runs are grouped by the commit.
+#
+# Not closed: a pull request from a branch of this repo can add a workflow that posts the same
+# status with its own token. Closing that needs the status posted by an app whose key only main's
+# workflows can reach.
 
 on:
   pull_request_target:
+    branches: [main]
     # edited: a new title or body is scanned again.
     types: [opened, synchronize, reopened, edited]
 
 permissions: {}
 
 concurrency:
-  group: leak-guard-main-${{ github.event.pull_request.number }}
+  # By commit: a newer run for the same commit replaces an older one, and never one for another.
+  group: leak-guard-main-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -33,11 +42,11 @@ jobs:
       REPO: ${{ github.repository }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Mark the status pending
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=pending -f context="$CONTEXT" \
             -f description="Scanning with main's rules" -f target_url="$RUN_URL" > /dev/null
@@ -56,21 +65,34 @@ jobs:
           git fetch --no-tags --quiet origin "+refs/pull/$PR_NUMBER/head:refs/remotes/pull/head"
           git cat-file -e "$HEAD_SHA^{commit}"
 
-      - name: Scan them, and the pull request's title, body and branch name, with main's guard
+      - name: Read the title, body and branch name of every open pull request at that commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Files, not arguments: the bodies of every open pull request can outgrow an argument.
+          gh api "repos/$REPO/pulls/$PR_NUMBER" > "$RUNNER_TEMP/this.json"
+          gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" > "$RUNNER_TEMP/open.json"
+          jq -s --arg sha "$HEAD_SHA" \
+            '[.[0]] + [.[1:][] | .[] | select(.head.sha == $sha)] | unique_by(.number)' \
+            "$RUNNER_TEMP/this.json" "$RUNNER_TEMP/open.json" > "$RUNNER_TEMP/prs.json"
+
+      # From main as checked out, not the event's base: the commits main doesn't hold yet.
+      - name: Scan the commits, and that text, with main's guard
         id: scan
         run: |
-          pr="$(gh api "repos/$REPO/pulls/$PR_NUMBER")"
-          PR_TITLE="$(jq -r '.title // ""' <<<"$pr")"
-          PR_BODY="$(jq -r '.body // ""' <<<"$pr")"
-          PR_HEAD_REF="$(jq -r '.head.ref // ""' <<<"$pr")"
+          prs="$RUNNER_TEMP/prs.json"
+          PR_TITLE="$(jq -r 'map(.title // "") | join("\n")' "$prs")"
+          PR_BODY="$(jq -r 'map(.body // "") | join("\n")' "$prs")"
+          PR_HEAD_REF="$(jq -r 'map(.head.ref // "") | join("\n")' "$prs")"
           export PR_TITLE PR_BODY PR_HEAD_REF
-          node scripts/leak-guard/cli.mjs --base "$BASE_SHA" --head "$HEAD_SHA"
+          node scripts/leak-guard/cli.mjs --base HEAD --head "$HEAD_SHA"
 
-      # Not when cancelled: a newer run for this pull request has taken over the status.
+      # Not when cancelled: a newer run for this commit has taken over the status.
       - name: Post the result
         if: ${{ !cancelled() }}
         env:
           OUTCOME: ${{ steps.scan.outcome }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$OUTCOME" = success ]; then
             state=success; description="No private markers, by main's rules"
