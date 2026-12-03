@@ -20,6 +20,10 @@ the licences that come with them, and how to see what a newer upstream tag would
 `npm run check` checks every skill's frontmatter and relative links, the licence notices and the
 plugin manifest. CI runs it on every pull request.
 
+## Our own skills
+
+- **`encode-correction`** turns a mistake that keeps coming back into a check that fails, at the highest level that works. The idea comes from pstack's `correct` skill ([cursor/plugins](https://github.com/cursor/plugins), MIT); the text is written fresh.
+
 ## Leak guard
 
 This repo is public, and a public push can't be taken back. Every pull request runs two checks
