@@ -7,6 +7,7 @@
   },
   "scripts": {
     "test": "node --test \"scripts/**/*.test.mjs\"",
-    "leak-guard": "node scripts/leak-guard/cli.mjs --all"
+    "leak-guard": "node scripts/leak-guard/cli.mjs --all",
+    "check": "node scripts/skills/check.mjs"
   }
 }

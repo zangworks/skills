@@ -1,6 +1,24 @@
 # skills
 
-Agent skills, installable as a Claude Code plugin
+Agent skills, installable as a Claude Code plugin.
+
+## Install
+
+In Claude Code:
+
+```text
+/plugin marketplace add zangworks/skills
+/plugin install zangworks-skills@zangworks
+```
+
+## Skills
+
+Most skills here are forks of [mattpocock/skills](https://github.com/mattpocock/skills).
+[`UPSTREAM.md`](UPSTREAM.md) lists each one with the upstream tag, commit and path it came from,
+the licences that come with them, and how to see what a newer upstream tag would change.
+
+`npm run check` checks every skill's frontmatter and relative links, the licence notices and the
+plugin manifest. CI runs it on every pull request.
 
 ## Leak guard
 
