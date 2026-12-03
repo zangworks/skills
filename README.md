@@ -16,6 +16,8 @@ In Claude Code:
 Most skills here are forks of [mattpocock/skills](https://github.com/mattpocock/skills).
 [`UPSTREAM.md`](UPSTREAM.md) lists each one with the upstream tag, commit and path it came from,
 the licences that come with them, and how to see what a newer upstream tag would change.
+[`CHANGELOG.md`](CHANGELOG.md) lists every local edit to a fork, with its reason. The forks are
+edited to work in an unattended run, with no user present to answer.
 
 `npm run check` checks every skill's frontmatter and relative links, the licence notices and the
 plugin manifest. CI runs it on every pull request.

@@ -39,7 +39,11 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 
 Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
 
+Where the repo's own instructions forbid editing these files, every write this skill and its format files describe (a new or updated `GLOSSARY.md` or `GLOSSARY-MAP.md`, a new ADR or `docs/adr/`) becomes a proposal: give the exact text and the file it belongs in, and leave the files unchanged.
+
 ## During the session
+
+The moves below put questions to the user. With no user present, collect them as a numbered list, each with your recommended answer, end the run with that list as its outcome, and stop rather than settle a term yourself. When grilling is also in use, its round size applies.
 
 ### Challenge against the glossary
 

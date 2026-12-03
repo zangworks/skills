@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Find the issue tracker, how to publish to it, and its triage label names in the repo's own agent docs (`AGENTS.md`, `CLAUDE.md`, or a file they point to, such as `docs/agents/issue-tracker.md`). If they don't say, ask the user; with no user present, end the run with that question as its outcome, with your recommended answer, and stop.
 
 ## Process
 
@@ -14,9 +14,9 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Check with the user that these seams match their expectations.
+Check with the user that these seams match their expectations. With no user present, seams already agreed in the conversation or the source issue count as confirmed; otherwise end the run with the proposed seams as its outcome, each phrased as a question with your recommended answer, and stop before writing the spec.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, then publish it through the repo's documented tracker conventions. Apply the `ready-for-agent` triage label - no need for additional triage.
 
 <spec-template>
 
