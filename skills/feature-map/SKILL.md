@@ -32,7 +32,7 @@ A feature map is `docs/verify/` in the repo you are working in: a README that sa
 
 2. **Write `docs/verify/README.md`** to FORMAT.md, running each block as you write it.
    - Launch records the PID of the process that listens. Run the command the package script wraps, not the package manager: a wrapper has its own PID, so Check's port-owner test would fail, and some wrappers do not pass signals on.
-   - Several processes: name each line of the pids file. A port held by a child of the process you start: record the child too, and have Check confirm its parent (FORMAT.md, The pids file and A port held by a child).
+   - Several processes: give each line of the pids file a name. A port held by a child of the process you start: record the child too, and have Check confirm its parent, or its command line when it has left that parent (FORMAT.md, The pids file and A port held by a child).
    - Check fails on the weaker signals Launch rejects, such as a health route that answers while the page is missing.
    - A service with a background worker: when only its log shows that the worker is ready, Launch waits for that line (FORMAT.md, Readiness from a log line), and drives assert on rows that stay, not on jobs the worker drains (FORMAT.md, End state).
    - Drive acts on the instance Launch started. A repo's test runner often starts its own server from its config; use the harness's library or CLI directly when it does.
