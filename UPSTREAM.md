@@ -46,8 +46,9 @@ node scripts/skills/upstream-diff.mjs --tag <newer tag> tdd pr   # just these
 ```
 
 It prints the diff from each fork to the upstream skill at that tag and changes nothing. Pass
-`--clone <path>` to read a local clone instead of fetching. Take the changes you want by hand,
-then update the tag and commit in this file and `upstream.json`.
+`--clone <path>` to read a local clone instead of fetching. The diff applies with `git apply`
+from the repo root; take the changes you want, then update the tag and commit in this file and
+`upstream.json`.
 
 To compare these skills with a copy vendored elsewhere, print every file's SHA-256:
 

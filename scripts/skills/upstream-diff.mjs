@@ -5,7 +5,7 @@
 // temporary directory, or reads the local clone given with --clone.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -51,18 +51,28 @@ try {
       console.log(`## ${s.name}: ${s.path} is gone at ${values.tag}\n`);
       continue;
     }
-    const out = join(tmp, "tree", s.name);
-    run("mkdir", ["-p", out]);
+    if (!existsSync(join(root, "skills", s.name))) {
+      throw new Error(`skills/${s.name} is in ${UPSTREAM_JSON} but not in this repo`);
+    }
+    // a/skills/<name> is this repo's copy and b/skills/<name> upstream's, so the diff's paths
+    // read as they would in this repo and the output applies with `git apply` from its root.
+    const cmp = join(tmp, "cmp", s.name);
+    const out = join(cmp, "b", "skills", s.name);
+    mkdirSync(out, { recursive: true });
+    cpSync(join(root, "skills", s.name), join(cmp, "a", "skills", s.name), { recursive: true });
     const tar = execFileSync("git", ["-C", clone, "archive", values.tag, s.path], { maxBuffer: 1 << 28 });
     run("tar", ["-x", "-C", out, `--strip-components=${s.path.split("/").length}`], { input: tar });
     // git diff exits 1 when the trees differ, so read its output rather than its exit code.
-    const r = spawnSync("git", ["diff", "--no-index", "--", join("skills", s.name), out], {
-      encoding: "utf8", maxBuffer: 1 << 28,
-    });
-    if (r.status > 1) throw new Error(r.stderr);
+    const r = spawnSync("git", ["diff", "--no-index", "--no-prefix", "--", `a/skills/${s.name}`,
+      `b/skills/${s.name}`], { cwd: cmp, encoding: "utf8", maxBuffer: 1 << 28 });
+    if (r.error) throw r.error;
+    if (r.status > 1 || r.stderr) throw new Error(r.stderr || `git diff exited ${r.status}`);
     const diff = r.stdout;
     console.log(diff ? `## ${s.name}: changed\n\n${diff}` : `## ${s.name}: same\n`);
   }
+} catch (err) {
+  console.error(`upstream-diff: ${err.message.trim()}`);
+  process.exitCode = 1;
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

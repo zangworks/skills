@@ -12,6 +12,11 @@ describe("parseFrontmatter", () => {
     assert.deepEqual(fm, { name: "tdd", description: "Use when: testing." });
   });
 
+  test("reads a block scalar, drops a trailing comment, and allows a BOM", () => {
+    const fm = parseFrontmatter("\uFEFF---\nname: a # the name\ndescription: >\n  Folded\n  text.\n---\n");
+    assert.deepEqual(fm, { name: "a", description: "Folded text." });
+  });
+
   test("returns null without a leading block", () => {
     assert.equal(parseFrontmatter("# Title\n---\nname: x\n---\n"), null);
   });
@@ -31,6 +36,16 @@ describe("findRelativeLinks", () => {
     assert.deepEqual(findRelativeLinks(md), []);
   });
 
+  test("reads titles, angle-bracket targets and parentheses in a target; drops a query", () => {
+    const md = "[a](./a.md 'T') [b](<my file.md>) [c](./c(1).md) [d](./d.md?x=1) [e](./e.md (T))\n";
+    assert.deepEqual(findRelativeLinks(md).map((l) => l.target), ["./a.md", "my file.md", "./c(1).md", "./d.md", "./e.md"]);
+  });
+
+  test("a fence line with an info string does not close a fence", () => {
+    const md = ["```md", "```js", "[x](./in-fence.md)", "```", "[y](./after.md)"].join("\n");
+    assert.deepEqual(findRelativeLinks(md), [{ line: 5, target: "./after.md" }]);
+  });
+
   test("skips fenced code and inline code", () => {
     const md = ["```md", "[x](./missing.md)", "```", "`[y](./missing.md)` [z](./Z.md)", "~~~", "[w](w.md)", "~~~"].join("\n");
     assert.deepEqual(findRelativeLinks(md), [{ line: 4, target: "./Z.md" }]);
@@ -41,11 +56,14 @@ describe("hashSkill", () => {
   let root;
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  test("hashes every file, nested ones included, by path in the skill", () => {
+  test("hashes every file, nested ones included, by path, in case-insensitive order", () => {
     root = mkdtempSync(join(tmpdir(), "skills-"));
     write(root, "skills/s/SKILL.md", "a");
     write(root, "skills/s/agents/x.yaml", "b");
-    assert.deepEqual(hashSkill(root, "s"), { "SKILL.md": sha256("a"), "agents/x.yaml": sha256("b") });
+    write(root, "skills/s/.DS_Store", "c");
+    const hashes = hashSkill(root, "s");
+    assert.deepEqual(hashes, { "agents/x.yaml": sha256("b"), "SKILL.md": sha256("a") });
+    assert.deepEqual(Object.keys(hashes), ["agents/x.yaml", "SKILL.md"]);
   });
 });
 
@@ -96,11 +114,19 @@ describe("checkRepo", () => {
 
   test("flags a relative link that does not resolve, or leaves the repo", () => {
     setUp();
-    write(root, "skills/a/MORE.md", "[x](GONE.md) [y](../../../outside.md) [ok](./SKILL.md)\n");
-    assert.deepEqual(
-      checkRepo(root).map((p) => `${p.file}:${p.line}: ${p.message}`),
-      ["skills/a/MORE.md:1: link does not resolve: GONE.md", "skills/a/MORE.md:1: link does not resolve: ../../../outside.md"],
-    );
+    // The target outside the repo exists, so only the in-repo rule can catch it.
+    const outside = `${root}-outside.md`;
+    writeFileSync(outside, "x\n");
+    try {
+      write(root, "skills/a/MORE.md", `[x](GONE.md) [y](../../../${outside.split("/").pop()}) [ok](./SKILL.md) [z](100%.md)\n`);
+      assert.deepEqual(checkRepo(root).map((p) => `${p.file}:${p.line}: ${p.message}`), [
+        "skills/a/MORE.md:1: link does not resolve: GONE.md",
+        `skills/a/MORE.md:1: link does not resolve: ../../../${outside.split("/").pop()}`,
+        "skills/a/MORE.md:1: link is not valid: 100%.md",
+      ]);
+    } finally {
+      rmSync(outside, { force: true });
+    }
   });
 
   test("flags a missing licence or notice file, and one UPSTREAM.md doesn't name", () => {

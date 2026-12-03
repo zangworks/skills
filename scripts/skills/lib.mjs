@@ -3,7 +3,7 @@
 // manifest against each other.
 
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
 export const SKILLS_DIR = "skills";
@@ -14,6 +14,13 @@ export const MARKETPLACE_JSON = ".claude-plugin/marketplace.json";
 
 const toPosix = (p) => p.split(sep).join("/");
 
+// Case-insensitive, then exact: the order a vendored lock lists files in.
+const byPath = (a, b) => {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  return x < y ? -1 : x > y ? 1 : a < b ? -1 : a > b ? 1 : 0;
+};
+
 /** Every file under `dir`, as sorted paths relative to it, `/`-separated. */
 export function listFiles(dir) {
   const out = [];
@@ -21,11 +28,11 @@ export function listFiles(dir) {
     for (const entry of readdirSync(d, { withFileTypes: true })) {
       const full = join(d, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (entry.isFile()) out.push(toPosix(relative(dir, full)));
+      else if (entry.isFile() && entry.name !== ".DS_Store") out.push(toPosix(relative(dir, full)));
     }
   };
   walk(dir);
-  return out.sort();
+  return out.sort(byPath);
 }
 
 /** The skill folders under `root/skills`, sorted. */
@@ -51,14 +58,21 @@ export function hashSkill(root, name) {
  * file has no frontmatter.
  */
 export function parseFrontmatter(text) {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
+  const m = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
   if (!m) return null;
   const fields = {};
-  for (const line of m[1].split(/\r?\n/)) {
-    const kv = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line);
+  const lines = m[1].split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const kv = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(lines[i]);
     if (!kv) continue;
     let value = kv[2].trim();
-    if (/^(["']).*\1$/.test(value)) value = value.slice(1, -1);
+    if (/^[>|][+-]?$/.test(value)) {
+      // A block scalar: the value is the indented lines that follow.
+      const block = [];
+      while (i + 1 < lines.length && /^(\s+\S|\s*$)/.test(lines[i + 1])) block.push(lines[++i].trim());
+      value = block.filter(Boolean).join(" ");
+    } else if (/^(["']).*\1$/.test(value)) value = value.slice(1, -1);
+    else value = value.replace(/\s+#.*$/, "");
     fields[kv[1]] = value;
   }
   return fields;
@@ -73,20 +87,22 @@ export function findRelativeLinks(markdown) {
   const links = [];
   let fence = null;
   markdown.split(/\r?\n/).forEach((raw, i) => {
-    const open = /^\s*(`{3,}|~{3,})/.exec(raw);
     if (fence) {
-      if (open && open[1][0] === fence[0] && open[1].length >= fence.length) fence = null;
+      const close = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(raw);
+      if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null;
       return;
     }
+    const open = /^ {0,3}(`{3,}|~{3,})/.exec(raw);
     if (open) {
       fence = open[1];
       return;
     }
     const line = raw.replace(/(`+)[\s\S]*?\1/g, "");
-    for (const m of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
-      const target = m[1];
+    const re = /\]\(\s*(?:<([^>]*)>|([^\s()<>]+(?:\([^\s()]*\)[^\s()<>]*)*))(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
+    for (const m of line.matchAll(re)) {
+      const target = m[1] ?? m[2];
       if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("#")) continue;
-      links.push({ line: i + 1, target: target.split("#")[0] });
+      links.push({ line: i + 1, target: target.split(/[?#]/)[0] });
     }
   });
   return links;
@@ -126,7 +142,14 @@ export function checkRepo(root) {
       const file = `${SKILLS_DIR}/${name}/${f}`;
       for (const { line, target } of findRelativeLinks(readFileSync(join(dir, f), "utf8"))) {
         if (!target) continue;
-        const to = resolve(dirname(join(root, file)), decodeURI(target));
+        let decoded;
+        try {
+          decoded = decodeURI(target);
+        } catch {
+          add(file, `link is not valid: ${target}`, line);
+          continue;
+        }
+        const to = resolve(dirname(join(root, file)), decoded);
         const inRepo = !relative(resolve(root), to).startsWith("..");
         if (!inRepo || !existsSync(to)) add(file, `link does not resolve: ${target}`, line);
       }
@@ -171,5 +194,3 @@ export function checkRepo(root) {
 }
 
 export const formatProblem = (p) => `${p.file}${p.line ? `:${p.line}` : ""}: ${p.message}`;
-
-export const isDir = (p) => existsSync(p) && statSync(p).isDirectory();

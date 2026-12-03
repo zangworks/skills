@@ -32,6 +32,7 @@
       "name": "pr",
       "path": "skills/engineering/pr",
       "notices": [
+        "skills/pr/CREDITS.md",
         "licenses/humanlayer.Apache-2.0.txt",
         "licenses/humanlayer.NOTICE.txt"
       ]
