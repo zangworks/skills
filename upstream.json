@@ -46,10 +46,6 @@
       "path": "skills/engineering/research"
     },
     {
-      "name": "setup-matt-pocock-skills",
-      "path": "skills/engineering/setup-matt-pocock-skills"
-    },
-    {
       "name": "tdd",
       "path": "skills/engineering/tdd"
     },

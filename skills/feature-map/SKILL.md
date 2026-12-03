@@ -7,12 +7,12 @@ description: Feature map: write or maintain docs/verify/, a repo's map for launc
 
 A feature map is `docs/verify/` in the repo you are working in: a README that says how to launch, check, drive and clean up the app, plus one file per user-facing feature. Agents and tools that never saw the app read it cold to prove a change works. Its format is an interface other tools parse: read [`FORMAT.md`](FORMAT.md) before writing or editing a map, and keep its headings exactly.
 
-**Create** when `docs/verify/README.md` does not exist; **maintain** when it does. If it exists without `<!-- feature-map: 1 -->`, it is some other document: ask before converting it.
+**Create** when `docs/verify/README.md` does not exist; **maintain** when it does. If it exists without `<!-- feature-map: 1 -->`, it is some other document: ask before converting it. With no user present, leave it unchanged, end the run with that question as its outcome and stop.
 
 ## Ground rules
 
 - **Localhost only.** Bind every server you start to `127.0.0.1` (or `::1`), and point the app only at services on this machine. When a feature needs a remote service and the repo has no local stand-in, map it as `(not drivable locally)`, name what it needs, and leave its endpoints and credentials unset.
-- **Observed, never invented.** Every command, port, route and handle in the map comes from the code and has been run. A claim you read in a test, comment or doc goes in only after the running instance confirms it: tests often exercise a narrower app than the one Launch starts. Ask the user only what the code cannot show (a test account's credentials, which of several surfaces matters most), and say what you looked at first.
+- **Observed, never invented.** Every command, port, route and handle in the map comes from the code and has been run. A claim you read in a test, comment or doc goes in only after the running instance confirms it: tests often exercise a narrower app than the one Launch starts. Ask the user only what the code cannot show (a test account's credentials, which of several surfaces matters most), and say what you looked at first. With no user present, list those questions in the hand-over instead of waiting.
 - **Secrets go in the environment.** Credentials the user gives you are exported for the run, never written into `docs/verify/`; the map names them as variables with no default.
 - **Product code stays as checked out.** You write `docs/verify/` and add `.verify/` to `.gitignore` when it is missing. When the app fails to build or launch, report the command and its output instead of patching the app.
 - **Stop by PID.** Stop only processes whose PIDs (or container IDs) the map recorded when it started them.
