@@ -1,0 +1,3 @@
+interface:
+  display_name: "Feature Map"
+  short_description: "Write and maintain a map to launch, drive and verify an app"

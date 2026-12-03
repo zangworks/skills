@@ -29,6 +29,11 @@ plugin manifest. CI runs it on every pull request.
 - **`encode-correction`** turns a mistake that keeps coming back into a check that fails, at the
   highest level that works. The idea comes from pstack's `correct` skill
   ([cursor/plugins](https://github.com/cursor/plugins), MIT); the text is written fresh.
+- **`feature-map`** writes and maintains `docs/verify/`, a map of how to launch an app, drive each
+  feature and prove it works. [`examples/feature-map/`](examples/feature-map/docs/verify/README.md)
+  is a map it wrote. The idea comes from pstack's `create-verification-skill` and
+  `maintain-verification-skill` ([cursor/plugins](https://github.com/cursor/plugins), MIT); the text
+  is written fresh.
 
 ## Leak guard
 
